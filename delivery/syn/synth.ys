@@ -1,0 +1,21 @@
+# Yosys synthesis script for acq_rx_top.
+# Run from the delivery/ root directory:  yosys syn/synth.ys
+# Fails (assertion) if any latch is inferred or any check fails.
+
+read_verilog rtl/cdc_sync.v rtl/async_fifo_fwft.v rtl/channel_rx.v rtl/sched_rr.v rtl/acq_rx_top.v
+hierarchy -check -top acq_rx_top
+
+# Elaborate processes early and check for latch inference problems.
+proc
+opt
+check -assert
+
+# Full generic synthesis.
+synth -top acq_rx_top
+opt_clean
+check -assert
+
+# No latches of any kind may exist in the final netlist.
+select -assert-none t:$dlatch t:$adlatch t:$dlatchsr
+
+stat
